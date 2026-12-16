@@ -1,0 +1,43 @@
+{
+  "schema_version": "1.0",
+  "style_name": "scientific_series_unified_v1",
+  "description": "Reusable visual style token configuration shared across all figures in the series.",
+  "canvas": {
+    "background_hex": "#FFFFFF",
+    "padding_px": 36,
+    "png_scale": 2.0,
+    "png_dpi": 300
+  },
+  "typography": {
+    "font_family": "DejaVu Sans, Arial, sans-serif",
+    "cjk_fallback": "Noto Sans CJK SC",
+    "title_size_px": 16,
+    "node_label_size_px": 12,
+    "sublabel_size_px": 10,
+    "edge_label_size_px": 10,
+    "text_primary_hex": "#1F2937",
+    "text_secondary_hex": "#4B5563"
+  },
+  "palette": {
+    "roles": {
+      "input": {"fill": "#E8F1FA", "stroke": "#0072B2", "icon_tint": "#0072B2"},
+      "process": {"fill": "#FEF3E2", "stroke": "#E69F00", "icon_tint": "#B45309"},
+      "detect": {"fill": "#E6F5F0", "stroke": "#009E73", "icon_tint": "#007A59"},
+      "output": {"fill": "#F5EAF2", "stroke": "#CC79A7", "icon_tint": "#9D4B7A"},
+      "neutral": {"fill": "#F3F4F6", "stroke": "#4B5563", "icon_tint": "#374151"}
+    },
+    "arrow_stroke_hex": "#334155",
+    "group_box_fill_hex": "#F8FAFC",
+    "group_box_stroke_hex": "#CBD5E1"
+  },
+  "geometry": {
+    "node_width_px": 176,
+    "node_height_px": 112,
+    "corner_radius_px": 10,
+    "node_stroke_width_px": 1.8,
+    "arrow_stroke_width_px": 1.8,
+    "icon_box_px": 36,
+    "gap_x_px": 56,
+    "gap_y_px": 48
+  }
+}

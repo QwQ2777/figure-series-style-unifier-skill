@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "description": "Reusable mapping between canonical scientific objects/stages and visual icon assets.",
+  "assets": {
+    "asset_sample": {
+      "object_name": "Sample Preparation",
+      "source_path": "assets/icon_sample.svg",
+      "asset_type": "svg",
+      "default_role": "input",
+      "recolor_mode": "apply_role_tint",
+      "description": "Canonical icon for sample collection / input material."
+    },
+    "asset_process": {
+      "object_name": "Reaction / Processing Module",
+      "source_path": "assets/icon_process.svg",
+      "asset_type": "svg",
+      "default_role": "process",
+      "recolor_mode": "apply_role_tint",
+      "description": "Canonical icon for chemical/physical processing step."
+    }
+  }
+}

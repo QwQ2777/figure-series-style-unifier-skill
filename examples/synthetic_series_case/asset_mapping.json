@@ -1,0 +1,38 @@
+{
+  "schema_version": "1.0",
+  "description": "Synthetic canonical mapping of 4 scientific objects to reusable SVG icon assets.",
+  "assets": {
+    "asset_sample": {
+      "object_name": "Sample Preparation Flask",
+      "source_path": "assets/icon_sample.svg",
+      "asset_type": "svg",
+      "default_role": "input",
+      "recolor_mode": "apply_role_tint",
+      "description": "Canonical flask icon for raw sample / buffer preparation."
+    },
+    "asset_process": {
+      "object_name": "Thermal / Reaction Module",
+      "source_path": "assets/icon_process.svg",
+      "asset_type": "svg",
+      "default_role": "process",
+      "recolor_mode": "apply_role_tint",
+      "description": "Canonical chamber icon for enzymatic, thermal, or chemical processing."
+    },
+    "asset_detect": {
+      "object_name": "Spectroscopy Detector",
+      "source_path": "assets/icon_detect.svg",
+      "asset_type": "svg",
+      "default_role": "detect",
+      "recolor_mode": "apply_role_tint",
+      "description": "Canonical waveform readout icon for optical or mass-spec detection."
+    },
+    "asset_model": {
+      "object_name": "Quantitative Model",
+      "source_path": "assets/icon_model.svg",
+      "asset_type": "svg",
+      "default_role": "output",
+      "recolor_mode": "apply_role_tint",
+      "description": "Canonical network icon for statistical scoring or ML inference."
+    }
+  }
+}

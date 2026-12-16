@@ -1,0 +1,33 @@
+{
+  "case_id": "<EXACT case_id FROM /input/case.json>",
+  "status": "completed",
+  "summary": "Unified visual style and reused mapped assets across the scientific figure series while preserving scientific content, layout orientation, and node counts.",
+  "output_contract_note": "Include EVERY required field from /input/case.json -> output_contract at top level.",
+  "style_config_path": "/app/output/style_config.json",
+  "asset_mapping_path": "/app/output/asset_mapping.json",
+  "series_manifest_path": "/app/output/series_manifest.json",
+  "figures": [
+    {
+      "figure_id": "fig1_workflow",
+      "series_role": "existing_unify",
+      "svg_path": "/app/output/fig1_workflow.svg",
+      "png_path": "/app/output/fig1_workflow.png"
+    }
+  ],
+  "sources": [
+    {"path": "/input/<source_file>", "sha256": "<SHA-256>", "role": "case_input"}
+  ],
+  "change_records": {
+    "series_blueprint": "/app/work/series_blueprint.json",
+    "exceptions_json": "/app/output/exceptions.json"
+  },
+  "uncertainty": [
+    "Explicitly report any missing asset files, fallback rasterizers, or manual visual review items."
+  ],
+  "verification": {
+    "overall_status": "PASS",
+    "passed_checks": 10,
+    "total_checks": 10,
+    "verification_report": "/app/output/verification_report.json"
+  }
+}

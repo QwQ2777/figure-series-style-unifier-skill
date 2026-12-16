@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="660" height="200" viewBox="0 0 660 200">
+  <rect x="0" y="0" width="660" height="200" fill="#FFFDF0"/>
+  <text x="330" y="34" text-anchor="middle" style="font-family: Comic Sans MS; font-size: 18px; fill: #AA0088; font-weight: bold;">Legacy Assay Workflow (Pre-Unification)</text>
+  <g id="node_1" class="node">
+    <rect x="40" y="68" width="150" height="84" rx="0" style="fill: #FFCCFF; stroke: #FF00FF; stroke-width: 4.2;"/>
+    <text x="115" y="106" text-anchor="middle" style="font-family: Times New Roman; font-size: 13px; fill: #000000;">Raw Lysate</text>
+    <text x="115" y="128" text-anchor="middle" style="font-family: Courier New; font-size: 9px; fill: #550055;">pH 7.4 buffer</text>
+  </g>
+  <line x1="190" y1="110" x2="255" y2="110" style="stroke: #FF2200; stroke-width: 3.5;"/>
+  <g id="node_2" class="node">
+    <rect x="255" y="68" width="150" height="84" rx="2" style="fill: #CCFFCC; stroke: #00CC00; stroke-width: 0.8;"/>
+    <text x="330" y="106" text-anchor="middle" style="font-family: Comic Sans MS; font-size: 13px; fill: #111111;">Column Elution</text>
+    <text x="330" y="128" text-anchor="middle" style="font-family: Times New Roman; font-size: 9px; fill: #005500;">1.0 mL/min</text>
+  </g>
+  <line x1="405" y1="110" x2="470" y2="110" style="stroke: #0000FF; stroke-width: 3.5;"/>
+  <g id="node_3" class="node">
+    <rect x="470" y="68" width="150" height="84" rx="0" style="fill: #FFFF99; stroke: #CC9900; stroke-width: 3.2;"/>
+    <text x="545" y="106" text-anchor="middle" style="font-family: Georgia; font-size: 13px; fill: #000000;">UV-Vis Quant</text>
+    <text x="545" y="128" text-anchor="middle" style="font-family: Courier New; font-size: 9px; fill: #664400;">280 nm peak</text>
+  </g>
+</svg>

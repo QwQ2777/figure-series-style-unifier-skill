@@ -1,0 +1,104 @@
+{
+  "schema_version": "1.0",
+  "series_id": "synthetic_demo_series",
+  "description": "Minimal synthetic 4-figure series testing horizontal LTR, vertical TTB, newly added branching DAG, and legacy SVG unification.",
+  "figures": [
+    {
+      "figure_id": "fig1_horizontal",
+      "mode": "compose",
+      "series_role": "existing_unify",
+      "title": "Figure 1: Core Horizontal Assay Pipeline",
+      "layout_orientation": "horizontal_ltr",
+      "expected_node_count": 3,
+      "expected_edge_count": 2,
+      "required_labels": [
+        "Sample Prep",
+        "Thermal Incubation",
+        "UV-Vis Readout"
+      ],
+      "nodes": [
+        {"id": "n1", "label": "Sample Prep", "sublabel": "0.5 mg/mL PBS", "asset_id": "asset_sample", "role": "input"},
+        {"id": "n2", "label": "Thermal Incubation", "sublabel": "37 °C, 30 min", "asset_id": "asset_process", "role": "process"},
+        {"id": "n3", "label": "UV-Vis Readout", "sublabel": "450 nm peak", "asset_id": "asset_detect", "role": "detect"}
+      ],
+      "edges": [
+        {"id": "e1", "from": "n1", "to": "n2", "label": "load"},
+        {"id": "e2", "from": "n2", "to": "n3", "label": "aliquot"}
+      ]
+    },
+    {
+      "figure_id": "fig2_vertical",
+      "mode": "compose",
+      "series_role": "existing_unify",
+      "title": "Figure 2: Vertical Calibration & Scoring Workflow",
+      "layout_orientation": "vertical_ttb",
+      "expected_node_count": 4,
+      "expected_edge_count": 3,
+      "required_labels": [
+        "Standard Buffer",
+        "Dilution Reactor",
+        "Fluorescence Scan",
+        "Dose-Response Model"
+      ],
+      "nodes": [
+        {"id": "v1", "label": "Standard Buffer", "sublabel": "6-point serial", "asset_id": "asset_sample", "role": "input"},
+        {"id": "v2", "label": "Dilution Reactor", "sublabel": "25 °C, 15 min", "asset_id": "asset_process", "role": "process"},
+        {"id": "v3", "label": "Fluorescence Scan", "sublabel": "Ex 488 / Em 520 nm", "asset_id": "asset_detect", "role": "detect"},
+        {"id": "v4", "label": "Dose-Response Model", "sublabel": "4PL EC50 fit", "asset_id": "asset_model", "role": "output"}
+      ],
+      "edges": [
+        {"id": "ve1", "from": "v1", "to": "v2", "label": "dispense"},
+        {"id": "ve2", "from": "v2", "to": "v3", "label": "plate read"},
+        {"id": "ve3", "from": "v3", "to": "v4", "label": "fit curve"}
+      ]
+    },
+    {
+      "figure_id": "fig3_added",
+      "mode": "compose",
+      "series_role": "new_addition",
+      "title": "Figure 3: Newly Added Dual-Branch QC & Modeling Stage",
+      "layout_orientation": "branching",
+      "expected_node_count": 4,
+      "expected_edge_count": 4,
+      "required_labels": [
+        "Cohort Sample",
+        "Parallel Digestion",
+        "Optical QC Check",
+        "Integrated Classifier"
+      ],
+      "groups": [
+        {
+          "id": "grp_parallel",
+          "label": "Parallel Quality & Prep Modules",
+          "node_ids": ["b2", "b3"]
+        }
+      ],
+      "nodes": [
+        {"id": "b1", "label": "Cohort Sample", "sublabel": "n = 48 aliquots", "asset_id": "asset_sample", "role": "input", "col": 0, "row": 0},
+        {"id": "b2", "label": "Parallel Digestion", "sublabel": "Trypsin, 4 h", "asset_id": "asset_process", "role": "process", "col": 1, "row": 0},
+        {"id": "b3", "label": "Optical QC Check", "sublabel": "A260/A280 ratio", "asset_id": "asset_detect", "role": "detect", "col": 1, "row": 1},
+        {"id": "b4", "label": "Integrated Classifier", "sublabel": "5-fold CV score", "asset_id": "asset_model", "role": "output", "col": 2, "row": 0}
+      ],
+      "edges": [
+        {"id": "be1", "from": "b1", "to": "b2", "label": "80% vol"},
+        {"id": "be2", "from": "b1", "to": "b3", "label": "20% vol"},
+        {"id": "be3", "from": "b2", "to": "b4", "label": "features"},
+        {"id": "be4", "from": "b3", "to": "b4", "label": "qc weight"}
+      ]
+    },
+    {
+      "figure_id": "fig4_legacy_unified",
+      "mode": "unify_svg",
+      "series_role": "existing_unify",
+      "source_svg_path": "raw_legacy_fig.svg",
+      "layout_orientation": "horizontal_ltr",
+      "expected_node_count": 3,
+      "expected_edge_count": 2,
+      "required_labels": [
+        "Raw Lysate",
+        "Column Elution",
+        "UV-Vis Quant"
+      ]
+    }
+  ]
+}

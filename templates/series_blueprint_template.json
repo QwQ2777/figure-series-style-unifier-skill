@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0",
+  "series_id": "series_main",
+  "description": "Declarative blueprint & content lock for all figures in the series (existing unified + new additions / replacements).",
+  "figures": [
+    {
+      "figure_id": "fig1_workflow",
+      "mode": "compose",
+      "series_role": "existing_unify",
+      "title": "Figure 1: Core Experimental Workflow",
+      "layout_orientation": "horizontal_ltr",
+      "expected_node_count": 3,
+      "expected_edge_count": 2,
+      "required_labels": ["Sample Prep", "Thermal Processing", "Spectroscopy Readout"],
+      "nodes": [
+        {"id": "n1", "label": "Sample Prep", "sublabel": "0.5 mg/mL buffer", "asset_id": "asset_sample", "role": "input"},
+        {"id": "n2", "label": "Thermal Processing", "sublabel": "37 °C, 30 min", "asset_id": "asset_process", "role": "process"},
+        {"id": "n3", "label": "Spectroscopy Readout", "sublabel": "UV-Vis 450 nm", "asset_id": "asset_detect", "role": "detect"}
+      ],
+      "edges": [
+        {"id": "e1", "from": "n1", "to": "n2", "label": ""},
+        {"id": "e2", "from": "n2", "to": "n3", "label": "aliquot"}
+      ]
+    }
+  ]
+}
