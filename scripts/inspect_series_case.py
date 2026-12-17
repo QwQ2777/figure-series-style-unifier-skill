@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
-"""Phase 0 forensic inspector for scientific figure series unification tasks.
+"""Phase 0 forensic inspector for scientific figure series unification tasks (G01 v2).
 
 Snapshots /input/ read-only into <work-dir>/raw_snapshot/, parses case.json and
-environment/resources.yaml, inventories existing figures and icon assets, and
-extracts baseline style tokens (hex palette, fonts, stroke widths, dimensions).
+environment/resources.yaml, inventories existing figures and icon/object assets,
+extracts baseline style tokens (dominant hex palette, background hex, fonts,
+stroke widths, dimensions & aspect ratio), and recommends Track A (image-gen
+Chain-of-Reference) vs Track B (editable SVG+PNG).
 """
 
 from __future__ import annotations
@@ -46,9 +48,7 @@ def normalize_hex(color: str) -> str | None:
 
 
 def strip_ns(tag: str) -> str:
-    if "}" in tag:
-        return tag.split("}", 1)[1]
-    return tag
+    return tag.split("}", 1)[1] if "}" in tag else tag
 
 
 def parse_inline_style(style_str: str) -> dict[str, str]:
@@ -124,10 +124,7 @@ def inspect_svg(path: Path) -> dict[str, Any]:
         elif tag == "symbol" and "id" in elem.attrib:
             symbols.append(elem.attrib["id"])
         elif tag == "use":
-            href = (
-                elem.attrib.get("href")
-                or elem.attrib.get("{http://www.w3.org/1999/xlink}href")
-            )
+            href = elem.attrib.get("href") or elem.attrib.get("{http://www.w3.org/1999/xlink}href")
             if href:
                 uses.append(href)
 
@@ -142,12 +139,13 @@ def inspect_svg(path: Path) -> dict[str, Any]:
     return info
 
 
-def inspect_png(path: Path) -> dict[str, Any]:
+def inspect_raster(path: Path) -> dict[str, Any]:
     info: dict[str, Any] = {
-        "kind": "png",
-        "valid_png": False,
+        "kind": path.suffix.lower().lstrip("."),
+        "valid_image": False,
         "width_px": None,
         "height_px": None,
+        "aspect_ratio": None,
         "background_hex": None,
         "dominant_colors": [],
     }
@@ -155,21 +153,32 @@ def inspect_png(path: Path) -> dict[str, Any]:
         data = path.read_bytes()
         if len(data) >= 24 and data[:8] == b"\x89PNG\r\n\x1a\n" and data[12:16] == b"IHDR":
             w, h = struct.unpack(">II", data[16:24])
-            info["valid_png"] = True
+            info["valid_image"] = True
             info["width_px"] = int(w)
             info["height_px"] = int(h)
+            info["aspect_ratio"] = round(w / max(h, 1), 3)
     except Exception as exc:
         info["error"] = str(exc)
-        return info
 
-    if importlib.util.find_spec("PIL") is not None and info["valid_png"]:
+    if importlib.util.find_spec("PIL") is not None:
         try:
             from PIL import Image  # type: ignore
 
             with Image.open(path) as img:
                 rgb = img.convert("RGB")
-                corner = rgb.getpixel((0, 0))
-                info["background_hex"] = "#{:02X}{:02X}{:02X}".format(*corner)
+                info["valid_image"] = True
+                info["width_px"] = rgb.width
+                info["height_px"] = rgb.height
+                info["aspect_ratio"] = round(rgb.width / max(rgb.height, 1), 3)
+                # Median of 4 corners for robust background estimation
+                corners = [
+                    rgb.getpixel((0, 0)),
+                    rgb.getpixel((max(0, rgb.width - 1), 0)),
+                    rgb.getpixel((0, max(0, rgb.height - 1))),
+                    rgb.getpixel((max(0, rgb.width - 1), max(0, rgb.height - 1))),
+                ]
+                med_rgb = tuple(sorted(c[i] for c in corners)[1] for i in range(3))
+                info["background_hex"] = "#{:02X}{:02X}{:02X}".format(*med_rgb)
                 small = rgb.resize((min(160, rgb.width), min(160, rgb.height)))
                 quant = small.quantize(colors=8, method=Image.Quantize.MEDIANCUT)
                 palette = quant.getpalette() or []
@@ -179,9 +188,7 @@ def inspect_png(path: Path) -> dict[str, Any]:
                 for _cnt, idx in counts[:8]:
                     base = idx * 3
                     if base + 2 < len(palette):
-                        hx = "#{:02X}{:02X}{:02X}".format(
-                            palette[base], palette[base + 1], palette[base + 2]
-                        )
+                        hx = "#{:02X}{:02X}{:02X}".format(palette[base], palette[base + 1], palette[base + 2])
                         if hx not in dom:
                             dom.append(hx)
                 info["dominant_colors"] = dom
@@ -214,22 +221,15 @@ def detect_capabilities(resources_yaml_path: Path | None) -> dict[str, Any]:
             if any(
                 kw in low
                 for kw in (
-                    "image",
-                    "imagen",
-                    "dall",
-                    "flux",
-                    "sdxl",
-                    "diffusion",
-                    "vision",
-                    "model",
-                    "endpoint",
-                    "api",
+                    "image", "imagen", "dall", "flux", "sdxl", "diffusion",
+                    "seedream", "gemini", "banana", "gpt-image", "edit",
+                    "vision", "model", "endpoint", "api",
                 )
             ):
                 cleaned = line.strip()
                 if cleaned and not cleaned.startswith("#"):
                     hints.append(cleaned[:160])
-        caps["image_generation_hints"] = hints[:25]
+        caps["image_generation_hints"] = hints[:30]
     return caps
 
 
@@ -243,12 +243,7 @@ def snapshot_input(input_dir: Path, snapshot_dir: Path) -> list[dict[str, Any]]:
             src = Path(root) / fname
             rel = src.relative_to(input_dir)
             if src.is_symlink():
-                records.append(
-                    {
-                        "rel_path": rel.as_posix(),
-                        "skipped_symlink": True,
-                    }
-                )
+                records.append({"rel_path": rel.as_posix(), "skipped_symlink": True})
                 continue
             dst = snapshot_dir / rel
             dst.parent.mkdir(parents=True, exist_ok=True)
@@ -262,7 +257,7 @@ def snapshot_input(input_dir: Path, snapshot_dir: Path) -> list[dict[str, Any]]:
                 "ext": ext,
             }
             rel_low = rel.as_posix().lower()
-            if any(k in rel_low for k in ("asset", "icon", "material", "symbol", "element")):
+            if any(k in rel_low for k in ("asset", "icon", "material", "symbol", "element", "object")):
                 entry["inferred_role"] = "asset_material"
             elif any(k in rel_low for k in ("ref", "style", "template", "baseline")):
                 entry["inferred_role"] = "style_reference"
@@ -275,8 +270,8 @@ def snapshot_input(input_dir: Path, snapshot_dir: Path) -> list[dict[str, Any]]:
 
             if ext == ".svg":
                 entry["details"] = inspect_svg(src)
-            elif ext == ".png":
-                entry["details"] = inspect_png(src)
+            elif ext in (".png", ".jpg", ".jpeg", ".webp"):
+                entry["details"] = inspect_raster(src)
             records.append(entry)
     return records
 
@@ -320,17 +315,19 @@ def main() -> int:
 
     case_path = Path(args.case_json) if args.case_json else (input_dir / "case.json")
     case_summary: dict[str, Any] = {"found": False, "case_id": None, "output_contract": None}
+    contract_mentions_svg = False
     if case_path.is_file():
         try:
             case_data = json.loads(case_path.read_text(encoding="utf-8"))
+            oc = case_data.get("output_contract") if isinstance(case_data, dict) else None
+            contract_mentions_svg = ".svg" in json.dumps(oc or {}, ensure_ascii=False).lower()
             case_summary = {
                 "found": True,
                 "path": str(case_path),
-                "case_id": case_data.get("case_id") or case_data.get("id"),
+                "case_id": case_data.get("case_id") or case_data.get("id") if isinstance(case_data, dict) else None,
                 "top_level_keys": sorted(case_data.keys()) if isinstance(case_data, dict) else [],
-                "output_contract": case_data.get("output_contract")
-                if isinstance(case_data, dict)
-                else None,
+                "output_contract": oc,
+                "contract_mentions_svg": contract_mentions_svg,
             }
         except Exception as exc:
             case_summary["error"] = str(exc)
@@ -342,8 +339,9 @@ def main() -> int:
     agg_fonts: Counter[str] = Counter()
     agg_strokes: Counter[str] = Counter()
     svg_files: list[str] = []
-    png_files: list[str] = []
+    raster_files: list[str] = []
     asset_candidates: list[str] = []
+    style_references: list[str] = []
 
     for rec in inventory:
         if rec.get("skipped_symlink"):
@@ -351,6 +349,8 @@ def main() -> int:
         rel = rec["rel_path"]
         if rec.get("inferred_role") == "asset_material":
             asset_candidates.append(rel)
+        elif rec.get("inferred_role") == "style_reference":
+            style_references.append(rel)
         details = rec.get("details") or {}
         if rec["ext"] == ".svg":
             svg_files.append(rel)
@@ -360,21 +360,24 @@ def main() -> int:
                 agg_fonts[f] += 1
             for w in details.get("stroke_widths", []):
                 agg_strokes[w] += 1
-        elif rec["ext"] == ".png":
-            png_files.append(rel)
+        elif rec["ext"] in (".png", ".jpg", ".jpeg", ".webp"):
+            raster_files.append(rel)
             for c in details.get("dominant_colors", []):
                 agg_colors[c] += 1
 
     has_image_gen = any(
-        any(kw in h.lower() for kw in ("imagen", "dall", "flux", "diffusion", "image_gen"))
+        any(kw in h.lower() for kw in ("imagen", "dall", "flux", "diffusion", "image_gen", "seedream", "gpt-image", "gemini", "banana", "image"))
         for h in capabilities["image_generation_hints"]
     )
-    recommended_track = (
-        "track_b_image_gen_plus_track_a_svg" if has_image_gen else "track_a_svg_plus_png_preview"
-    )
+    if has_image_gen and not contract_mentions_svg:
+        recommended_track = "track_a_image_gen_chain_of_reference"
+    elif has_image_gen and contract_mentions_svg:
+        recommended_track = "hybrid_track_a_image_gen_and_track_b_svg"
+    else:
+        recommended_track = "track_b_svg_plus_png_preview"
 
     report = {
-        "schema_version": "1.0",
+        "schema_version": "1.1",
         "input_dir": str(input_dir.resolve()),
         "snapshot_dir": str(snapshot_dir.resolve()),
         "file_count": len(inventory),
@@ -383,10 +386,12 @@ def main() -> int:
         "recommended_track": recommended_track,
         "summary_counts": {
             "svg_files": len(svg_files),
-            "png_files": len(png_files),
+            "raster_files": len(raster_files),
             "asset_candidates": len(asset_candidates),
+            "style_references": len(style_references),
         },
         "asset_candidates": asset_candidates,
+        "style_references": style_references,
         "baseline_style_signals": {
             "top_hex_colors": [c for c, _ in agg_colors.most_common(20)],
             "top_font_families": [f for f, _ in agg_fonts.most_common(10)],
@@ -397,7 +402,7 @@ def main() -> int:
 
     report_path = work_dir / "inspection_report.json"
     report_path.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    print(f"Wrote inspection report: {report_path} ({len(inventory)} files inventoried)")
+    print(f"Wrote inspection report: {report_path} ({len(inventory)} files, track={recommended_track})")
     return 0
 
 
